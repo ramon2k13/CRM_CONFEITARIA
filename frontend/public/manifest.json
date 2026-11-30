@@ -1,0 +1,16 @@
+{
+  "short_name": "Doce Recall",
+  "name": "Doce Recall — Fidelização para Confeitarias",
+  "description": "Lembretes inteligentes de aniversários e eventos para confeitarias venderem de novo.",
+  "icons": [
+    { "src": "icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any maskable" },
+    { "src": "icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any maskable" }
+  ],
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#E91E63",
+  "background_color": "#FAF8F6",
+  "lang": "pt-BR"
+}

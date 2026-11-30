@@ -1,0 +1,309 @@
+{
+  "app_name": "Doce Recall",
+  "app_type": "saas_app",
+  "archetype": "ORGANIC & SOFT PASTEL",
+  "language": "pt-BR",
+  "currency": "BRL",
+  "currency_symbol": "R$",
+  "theme_support": {
+    "light_mode": true,
+    "dark_mode": true,
+    "default_mode": "light"
+  },
+  "brand_identity": {
+    "demo_bakery": "Doces Sonhos - Confeitaria Artesanal",
+    "logo_style": "Fundo rosa (#E91E63) com tipografia script/elegante e detalhes de coração",
+    "tagline": "Fidelização e Gestão Inteligente para Confeiteiras e Encomendas de Doces",
+    "tone_of_voice": "Acolhedor, artesanal, elegante, eficiente e focado no crescimento do negócio"
+  },
+  "color_palette": {
+    "primary": {
+      "main": "#E91E63",
+      "light": "#F48FB1",
+      "dark": "#C2185B",
+      "hover": "#D81B60",
+      "foreground": "#FFFFFF"
+    },
+    "secondary": {
+      "main": "#FFB6C1",
+      "light": "#FFF0F3",
+      "dark": "#F06292",
+      "foreground": "#880E4F"
+    },
+    "success": {
+      "main": "#22C55E",
+      "light": "#DCFCE7",
+      "dark": "#15803D",
+      "whatsapp_brand": "#25D366"
+    },
+    "warning": {
+      "main": "#F59E0B",
+      "light": "#FEF3C7",
+      "dark": "#B45309"
+    },
+    "destructive": {
+      "main": "#EF4444",
+      "light": "#FEE2E2",
+      "dark": "#B91C1C"
+    },
+    "light_theme_surfaces": {
+      "background": "#FAF8F6",
+      "surface_card": "#FFFFFF",
+      "surface_subtle": "#FFF5F7",
+      "border": "#F3E8EE",
+      "text_primary": "#1E1B1D",
+      "text_secondary": "#6E656B",
+      "text_muted": "#9C9098"
+    },
+    "dark_theme_surfaces": {
+      "background": "#0F172A",
+      "surface_card": "#1E293B",
+      "surface_subtle": "#271E2D",
+      "border": "#334155",
+      "text_primary": "#F8FAFC",
+      "text_secondary": "#94A3B8",
+      "text_muted": "#64748B"
+    }
+  },
+  "typography": {
+    "heading_font": "Outfit, sans-serif",
+    "body_font": "Plus Jakarta Sans, sans-serif",
+    "mono_font": "JetBrains Mono, monospace",
+    "font_scales": {
+      "h1": "text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight",
+      "h2": "text-2xl sm:text-3xl font-bold tracking-tight",
+      "h3": "text-xl sm:text-2xl font-semibold",
+      "h4": "text-lg font-semibold",
+      "body": "text-sm sm:text-base leading-relaxed",
+      "caption": "text-xs font-medium tracking-wide uppercase text-muted-foreground"
+    },
+    "rules": [
+      "Headings strictly use Outfit with font-bold or font-semibold",
+      "Numeric values for financial metrics (R$), phone numbers, and dates must use font-mono or tabular-nums for aligned layout",
+      "Never center-align long body text. Left-align body content for effortless scanability on mobile",
+      "Use uppercase tracking-[0.15em] for section overlines and badges"
+    ]
+  },
+  "layout_and_navigation": {
+    "mobile_first": true,
+    "bottom_tab_bar": {
+      "visible_on": "mobile (block md:hidden)",
+      "height": "h-16",
+      "items": [
+        {"label": "Início", "icon": "LayoutDashboard", "route": "/dashboard"},
+        {"label": "Lembretes", "icon": "BellRing", "route": "/reminders", "badge": "active_count"},
+        {"label": "Clientes", "icon": "Users", "route": "/customers"},
+        {"label": "Pedidos", "icon": "ShoppingBag", "route": "/orders"},
+        {"label": "Mais", "icon": "Menu", "route": "/menu"}
+      ]
+    },
+    "desktop_sidebar": {
+      "visible_on": "desktop (hidden md:flex)",
+      "width": "w-64",
+      "style": "Fixed left sidebar with light pink brand border and quick stats"
+    },
+    "header": {
+      "style": "Glassmorphic backdrop-blur-xl bg-background/80 border-b border-border sticky top-0 z-40 px-4 py-3 flex items-center justify-between",
+      "elements": [
+        "Bakery profile selector (Doces Sonhos)",
+        "Search bar modal trigger",
+        "Quick Add (+ Novo Pedido / + Cliente)",
+        "Dark / Light theme toggle",
+        "Notification badge",
+        "User profile menu"
+      ]
+    }
+  },
+  "module_specifications": {
+    "auth_landing": {
+      "title": "Doce Recall - Fidelize Clientes da sua Confeitaria",
+      "hero": "Nunca mais esqueça o aniversário de um cliente. Lembretes automáticos por WhatsApp 60, 30, 15 e 7 dias antes dos eventos.",
+      "features": [
+        "Lembretes Inteligentes via WhatsApp",
+        "Histórico Completo de Pedidos e Fotos de Bolos",
+        "Calendário de Aniversários e Casamentos",
+        "Relatórios de Faturamento e Ticket Médio",
+        "PWA Instalável no celular"
+      ],
+      "demo_login": "Botão 'Entrar com Google (Demo - Doces Sonhos)' para navegação instantânea sem cadastro"
+    },
+    "dashboard": {
+      "kpi_cards": [
+        {"id": "total_customers", "label": "Total de Clientes", "icon": "Users", "format": "number"},
+        {"id": "active_customers", "label": "Clientes Ativos", "icon": "UserCheck", "format": "number"},
+        {"id": "upcoming_events", "label": "Eventos em 30 Dias", "icon": "Calendar", "format": "number", "highlight": true},
+        {"id": "monthly_orders", "label": "Pedidos este Mês", "icon": "ShoppingBag", "format": "number"},
+        {"id": "monthly_revenue", "label": "Faturamento Mês", "icon": "DollarSign", "format": "currency_brl"},
+        {"id": "avg_ticket", "label": "Ticket Médio", "icon": "TrendingUp", "format": "currency_brl"},
+        {"id": "retention_rate", "label": "Taxa de Retorno", "icon": "Repeat", "format": "percentage"}
+      ],
+      "widgets": [
+        {
+          "title": "Contatar Hoje no WhatsApp",
+          "description": "Clientes com eventos próximos que precisam de oferta",
+          "action": "Botão direto para enviar mensagem pré-formatada no WhatsApp"
+        },
+        {
+          "title": "Próximos Eventos Recomendados",
+          "description": "Contagem regressiva em dias (ex: Aniversário de 1 ano do Lucas - 15 dias restante)"
+        },
+        {
+          "title": "Evolução do Faturamento",
+          "chart_type": "AreaChart / BarChart com filtro mensal"
+        },
+        {
+          "title": "Últimas Encomendas",
+          "description": "Lista compacta de pedidos recentes com foto do bolo, status e valor"
+        }
+      ]
+    },
+    "customers": {
+      "features": [
+        "Busca em tempo real por nome, telefone ou tipo de evento",
+        "Filtros por mês de aniversário, status (Ativo/Arquivado) e valor gasto",
+        "Perfil Detalhado do Cliente com timeline de histórico de pedidos, fotos anexadas, eventos recorrentes e preferências (ex: 'Sem lactose', 'Prefere bolo de recheio ninho com morango')",
+        "Modal de criação e edição com campos para WhatsApp, data comemorativa e endereço"
+      ]
+    },
+    "events": {
+      "features": [
+        "Visualização em Lista Cronológica e Calendário Mensal",
+        "Tipos de Eventos: Aniversário, Casamento, Chá de Bebê, Mesversário, Aniversário de Namoro, Corporativo",
+        "Cálculo automático de dias restantes e gatilhos de lembrete em 60/30/15/7 dias"
+      ]
+    },
+    "orders": {
+      "features": [
+        "Lista com cards visuais contendo foto do bolo/doce",
+        "Status do pedido: Orçamento -> Confirmado -> Em Produção -> Pronto -> Entregue",
+        "Formulário de Pedido com simulação de Upload de Foto (drag and drop + visualização previa), data de entrega, tema, sabor, tamanho/peso (kg) e valor total R$",
+        "Filtro rápido por status e mês de entrega"
+      ]
+    },
+    "reminder_center": {
+      "tabs": [
+        {"id": "today", "label": "Hoje", "badge": "urgent_count"},
+        {"id": "upcoming", "label": "Próximos (60-30-15-7 dias)"},
+        {"id": "snoozed", "label": "Adiados"},
+        {"id": "missed", "label": "Atrasados / Não Contatados"}
+      ],
+      "whatsapp_message_generator": {
+        "templates": [
+          "Oi {nome}! 🎂 O aniversário de {evento} está chegando em {dias} dias! Que tal garantirmos a encomenda do bolo com antecedência? Temos novos sabores especiais!",
+          "Olá {nome}! 💕 Vi que seu aniversário de casamento é dia {data}. Podemos preparar aquele bolo lindo para comemorar em grande estilo!",
+          "Oi {nome}! O mesversário do bebê está se aproximando 🎉 Vamos escolher o tema desse mês?"
+        ],
+        "actions": ["Abrir WhatsApp Web/App", "Marcar como Contatado", "Adiar 3 Dias", "Adicionar Nota"]
+      }
+    },
+    "analytics": {
+      "charts": [
+        "Top 10 Clientes por Faturamento Total (LTV)",
+        "Receita Mensal comparativa (Recharts)",
+        "Distribuição de Faturamento por Tipo de Evento (Pie/Donut Chart)",
+        "Taxa de Recorrência e Ticket Médio por Mês",
+        "Produtos/Sabores Mais Encomendados"
+      ]
+    },
+    "ai_insights": {
+      "title": "Doce Recall AI - Recomendações de Retenção",
+      "insight_cards": [
+        {
+          "customer": "Camila Siqueira",
+          "suggestion": "Em Maio do ano passado, encomendou 30 doces finos para Chá de Panela. Envie sugestão de kit de bodas de papel com 10% de desconto.",
+          "confidence": "Alta",
+          "predicted_revenue": "R$ 350,00"
+        },
+        {
+          "customer": "Rodrigo Alves",
+          "suggestion": "Cliente faz aniversário em 20 dias e costuma encomendar Bolo Red Velvet. Dispare a mensagem de lembrete hoje.",
+          "confidence": "Média",
+          "predicted_revenue": "R$ 220,00"
+        }
+      ]
+    },
+    "billing": {
+      "plans": [
+        {
+          "name": "Starter Confeiteira",
+          "price_monthly": "R$ 39,90/mês",
+          "features": ["Até 100 clientes", "Lembretes manuais no WhatsApp", "Registro de pedidos", "Suporte por e-mail"]
+        },
+        {
+          "name": "Professional (Mais Popular)",
+          "price_monthly": "R$ 79,90/mês",
+          "popular": true,
+          "features": ["Clientes ilimitados", "Gerador de mensagens WhatsApp", "Fotos ilimitadas de pedidos", "Relatórios e Analytics", "Até 3 membros da equipe"]
+        },
+        {
+          "name": "Enterprise Ateliê",
+          "price_monthly": "R$ 149,90/mês",
+          "features": ["Tudo do Professional", "Multi-lojas", "Disparo automático via API WhatsApp", "Gerente de conta dedicado", "Treinamento de equipe"]
+        }
+      ],
+      "stripe_placeholder": "Modal de checkout simulado com cartão de crédito e PIX"
+    },
+    "settings": {
+      "tabs": [
+        "Perfil da Confeitaria (Doces Sonhos, Logo, Endereço, Instagram)",
+        "Equipe e Permissões (Proprietária / Atendente / Confeiteira)",
+        "Modelos de Mensagens WhatsApp",
+        "Configurações de Notificação"
+      ]
+    }
+  },
+  "image_urls": {
+    "bakery_cakes": [
+      {
+        "url": "https://images.unsplash.com/photo-1542826438-bd32f43d626f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzF8MHwxfHNlYXJjaHw0fHxiYWtlcnklMjBjYWtlfGVufDB8fHx8MTc5NDQ0NTQ3N3ww&ixlib=rb-4.1.0&q=85",
+        "description": "Bolo artesanal com cobertura de caramelo e morangos fatiados",
+        "category": "order_photo"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1588195538326-c5b1e9f80a1b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzF8MHwxfHNlYXJjaHwxfHxiYWtlcnklMjBjYWtlfGVufDB8fHx8MTc5NDQ0NTQ3N3ww&ixlib=rb-4.1.0&q=85",
+        "description": "Bolo vulcão com calda de chocolate refinada",
+        "category": "order_photo"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1583338917451-face2751d8d5?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzF8MHwxfHNlYXJjaHwyfHxiYWtlcnklMjBjYWtlfGVufDB8fHx8MTc5NDQ0NTQ3N3ww&ixlib=rb-4.1.0&q=85",
+        "description": "Vitrine de tortas de frutas e bolos gourmet da doceria",
+        "category": "hero_bg"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1626263468007-a9e0cf83f1ac?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzF8MHwxfHNlYXJjaHwzfHxiYWtlcnklMjBjYWtlfGVufDB8fHx8MTc5NDQ0NTQ3N3ww&ixlib=rb-4.1.0&q=85",
+        "description": "Torta trufada de chocolate para festas",
+        "category": "order_photo"
+      }
+    ],
+    "wedding_and_events": [
+      {
+        "url": "https://images.unsplash.com/photo-1535141192574-5d4897c12636?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODd8MHwxfHNlYXJjaHw0fHx3ZWRkaW5nJTIwY2FrZSUyMGRlc3NlcnR8ZW58MHx8fHwxNzk0NDQ1NDgxfDA&ixlib=rb-4.1.0&q=85",
+        "description": "Bolo de casamento 3 andares com frutas vermelhas e mirtilos",
+        "category": "wedding_event"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1568827999250-3f6afff96e66?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODd8MHwxfHNlYXJjaHwxfHx3ZWRkaW5nJTIwY2FrZSUyMGRlc3NlcnR8ZW58MHx8fHwxNzk0NDQ1NDgxfDA&ixlib=rb-4.1.0&q=85",
+        "description": "Bolo rústico espatulado com flores naturais",
+        "category": "naked_cake"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1535254973040-607b474cb50d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODd8MHwxfHNlYXJjaHwyfHx3ZWRkaW5nJTIwY2FrZSUyMGRlc3NlcnR8ZW58MHx8fHwxNzk0NDQ1NDgxfDA&ixlib=rb-4.1.0&q=85",
+        "description": "Bolo festivo de pasta americana 4 andares com flores rosa",
+        "category": "event_photo"
+      }
+    ]
+  },
+  "testing_and_accessibility": {
+    "data_testid_requirement": "CRITICAL: EVERY interactive button, input, tab, card, menu item, filter badge, and modal MUST contain a kebab-case data-testid attribute (e.g. data-testid='whatsapp-contact-button', data-testid='customer-search-input', data-testid='tab-today-reminders', data-testid='theme-toggle-button')",
+    "contrast": "Ensure WCAG AA ratio 4.5:1 for body text and 3:1 for large headers",
+    "touch_targets": "Minimum 44px height for touch interactions on mobile PWA"
+  },
+  "instructions_to_main_agent": [
+    "Build the complete functional SaaS React app based on the structure provided",
+    "Ensure dark mode and light mode are toggleable smoothly and preserve user state",
+    "Use Lucide icons (lucide-react) throughout the UI",
+    "Use Sonner (from src/components/ui/sonner) for interactive toast notifications (e.g., 'Mensagem do WhatsApp copiada!', 'Lembrete marcado como concluído', 'Pedido salvo com sucesso')",
+    "Mock rich sample data in Portuguese (Brazil) with realistic customer names, Brazilian phone numbers (+55), real dates, and Portuguese event types",
+    "Add 'data-testid' to all interactive controls"
+  ]
+}

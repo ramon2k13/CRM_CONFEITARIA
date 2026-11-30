@@ -1,0 +1,146 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        --background: 30 33% 97%;
+        --foreground: 320 5% 11%;
+        --card: 0 0% 100%;
+        --card-foreground: 320 5% 11%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 320 5% 11%;
+        --primary: 340 82% 52%;
+        --primary-foreground: 0 0% 100%;
+        --secondary: 351 100% 96%;
+        --secondary-foreground: 336 74% 35%;
+        --muted: 340 40% 96%;
+        --muted-foreground: 320 4% 41%;
+        --accent: 351 100% 94%;
+        --accent-foreground: 336 74% 35%;
+        --destructive: 0 84% 60%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 329 37% 92%;
+        --input: 329 30% 88%;
+        --ring: 340 82% 52%;
+        --success: 142 71% 45%;
+        --warning: 38 92% 50%;
+        --blossom: 351 100% 86%;
+        --chart-1: 340 82% 52%;
+        --chart-2: 351 100% 76%;
+        --chart-3: 38 92% 50%;
+        --chart-4: 142 71% 45%;
+        --chart-5: 280 50% 60%;
+        --radius: 1rem;
+    }
+    .dark {
+        --background: 330 18% 6%;
+        --foreground: 330 20% 96%;
+        --card: 330 15% 10%;
+        --card-foreground: 330 20% 96%;
+        --popover: 330 15% 10%;
+        --popover-foreground: 330 20% 96%;
+        --primary: 340 85% 58%;
+        --primary-foreground: 0 0% 100%;
+        --secondary: 335 25% 16%;
+        --secondary-foreground: 351 100% 86%;
+        --muted: 330 12% 15%;
+        --muted-foreground: 330 8% 64%;
+        --accent: 335 25% 18%;
+        --accent-foreground: 351 100% 86%;
+        --destructive: 0 70% 50%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 330 12% 18%;
+        --input: 330 12% 22%;
+        --ring: 340 85% 58%;
+        --chart-1: 340 85% 60%;
+        --chart-2: 351 100% 80%;
+        --chart-3: 38 92% 55%;
+        --chart-4: 142 65% 50%;
+        --chart-5: 280 55% 65%;
+    }
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+    body {
+        @apply bg-background text-foreground antialiased;
+        font-family: "Plus Jakarta Sans", sans-serif;
+    }
+    h1, h2, h3, h4, .font-display {
+        font-family: "Outfit", sans-serif;
+    }
+    ::selection {
+        background: hsl(var(--blossom));
+        color: #880e4f;
+    }
+}
+
+@layer components {
+    .soft-bg {
+        background:
+            radial-gradient(1200px 500px at 0% -10%, hsl(351 100% 93% / 0.65), transparent 60%),
+            radial-gradient(900px 400px at 100% 0%, hsl(340 82% 52% / 0.07), transparent 60%),
+            hsl(var(--background));
+    }
+    .dark .soft-bg {
+        background:
+            radial-gradient(1000px 500px at 0% -10%, hsl(340 82% 52% / 0.12), transparent 60%),
+            hsl(var(--background));
+    }
+    .card-soft {
+        @apply rounded-2xl border bg-card text-card-foreground;
+        box-shadow: 0 1px 2px hsl(340 30% 40% / 0.04), 0 8px 24px -12px hsl(340 60% 40% / 0.12);
+    }
+    .eyebrow {
+        @apply text-[11px] font-semibold uppercase tracking-[0.15em] text-muted-foreground;
+    }
+    .num {
+        font-variant-numeric: tabular-nums;
+    }
+    .fade-up {
+        animation: fadeUp 0.45s ease-out both;
+    }
+    .pb-safe {
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@layer base {
+    [data-debug-wrapper="true"] {
+        display: contents !important;
+    }
+
+    [data-debug-wrapper="true"] > * {
+        margin-left: inherit;
+        margin-right: inherit;
+        margin-top: inherit;
+        margin-bottom: inherit;
+        padding-left: inherit;
+        padding-right: inherit;
+        padding-top: inherit;
+        padding-bottom: inherit;
+        column-gap: inherit;
+        row-gap: inherit;
+        gap: inherit;
+        border-left-width: inherit;
+        border-right-width: inherit;
+        border-top-width: inherit;
+        border-bottom-width: inherit;
+        border-left-style: inherit;
+        border-right-style: inherit;
+        border-top-style: inherit;
+        border-bottom-style: inherit;
+        border-left-color: inherit;
+        border-right-color: inherit;
+        border-top-color: inherit;
+        border-bottom-color: inherit;
+    }
+}
