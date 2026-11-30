@@ -1,0 +1,36 @@
+{
+  "summary": "Retest of iteration_1 fixes. All 9 items verified fixed. Backend: new test_iteration2_fixes.py 9/9 passed; full regression suite 48/48 passed (excluding the digest-email test and test_cron.py so no emails were sent). Frontend: OrderDialog '1.250,50' saves as 1250.5, editing shows '1250,5', and re-saving '99,9' gives 99.9. The Events row shows the next occurrence (20/12/2026 for an event dated 2015-12-20). The timeline subtitle is dd/mm/yyyy. Analytics and Dashboard Y ticks are unique (0, 550, 1,1k, 1,7k, 2,2k).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "CORS (server.py allow_origin_regex)", "issue": "Hostile origins (evil.example, *.emergentagent.com.attacker.io, the http:// scheme) are no longer reflected. The regex still allows ANY *.emergentagent.com / *.emergent.host subdomain with credentials, e.g. https://attacker-app.preview.emergentagent.com is reflected. Other preview apps on the platform could make credentialed reads. For production, pin CORS_ORIGINS to the exact app origin."},
+      {"endpoint": "POST /api/customers/{id}/archive?archived=false", "issue": "Works now. Side effect: reminders whose dates passed while the customer was archived come back as 'pending' with their old reminder_date. They land in the missed bucket (deduped per occurrence), not in today. This is acceptable but worth knowing."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "OrderDialog value parsing", "issue": "The parser strips every '.', so a user who types a dot as the decimal separator ('45.50' or '1250.50') gets 4550 or 125050. Consider treating a single dot followed by 1-2 trailing digits as a decimal.", "selector": "[data-testid='order-form-value-input']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Analytics/Dashboard charts", "issues": ["Y ticks are unique but not round numbers (550, 1,1k, 1,7k): 1650 displays as 1,7k. Consider passing explicit nice ticks or allowDecimals=false with tickCount."]},
+      {"screen": "OrderDialog", "issues": ["Native date inputs show mm/dd/yyyy in a pt-BR app (previously noted)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iteration2_fixes.py", "/app/backend/tests/test_doce_recall_api.py", "/app/test_reports/pytest/iter2_results.xml"],
+  "action_items": [
+    "Optional: restrict CORS to the exact app origin instead of the *.emergentagent.com wildcard",
+    "Optional: handle a dot used as the decimal separator in the OrderDialog value",
+    "Optional: use round Y-axis ticks"
+  ],
+  "critical_code_review_comments": [
+    "invite(): update_one still filters by {'email'} only. It is safe now because of the pre-check, but a race between two tenants could still overwrite. Use the filter {'email', 'tenant_id'} or a unique index.",
+    "_latest_missed scans all due reminders for the tenant on every missed/counts call (and counts calls list_reminders 4 times). This is fine at the current scale."
+  ],
+  "updated_files": ["/app/backend/tests/test_iteration2_fixes.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "Created TEST_ customers, events, orders and invites. All were deleted by id (verified 0 TEST_ customers or invites remain). No demo or real-user records were modified.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend/tests && python -m pytest . --deselect test_doce_recall_api.py::test_email_digest_once --ignore=test_cron.py (pytest.ini forces -n 2; do not pass -p no:xdist). test_iteration2_fixes.py covers the restore, invite, whatsapp, CORS, missed-dedupe and timeline fixes. The two previously failing tests (whatsapp wipe, invite hijack) now pass."
+}

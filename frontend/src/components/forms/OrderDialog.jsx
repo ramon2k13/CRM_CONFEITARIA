@@ -10,6 +10,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { api, errMsg, fileUrl, useApi, useRefresh } from "@/lib/api";
 import { CATEGORIES, todayISO } from "@/lib/format";
 
+const parseMoney = (v) => {
+  const s = String(v).trim();
+  const n = s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : /^\d+\.\d{1,2}$/.test(s) ? s : s.replace(/\./g, "");
+  return parseFloat(n);
+};
+
 const EMPTY = { customer_id: "", event_id: "none", order_date: "", delivery_date: "", total_value: "", product_category: "Bolo de Aniversário", theme: "", description: "", notes: "" };
 
 const PhotoPicker = ({ label, kind, files, setFiles, existing, testId }) => {
@@ -68,7 +74,7 @@ export const OrderDialog = ({ open, onOpenChange, order, customerId, eventId }) 
     setSaving(true);
     try {
       const payload = { customer_id: form.customer_id, event_id: form.event_id === "none" ? null : form.event_id, order_date: form.order_date,
-        delivery_date: form.delivery_date || null, total_value: parseFloat(String(form.total_value).replace(/\./g, "").replace(",", ".")) || 0,
+        delivery_date: form.delivery_date || null, total_value: parseMoney(form.total_value) || 0,
         product_category: form.product_category, theme: form.theme, description: form.description, notes: form.notes };
       const { data } = order ? await api.put(`/orders/${order.id}`, payload) : await api.post("/orders", payload);
       await upload(data.id, cake, "cake");
