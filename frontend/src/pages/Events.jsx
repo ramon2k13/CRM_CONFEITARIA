@@ -51,7 +51,7 @@ export default function Events() {
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{e.event_name}</p>
                   <p className="truncate text-xs text-muted-foreground">
-                    <Link to={`/customers/${e.customer_id}`} className="hover:text-primary">{e.customer_name}</Link> · {EVENT_TYPES[e.event_type]} · {fmtDate(e.event_date)}
+                    <Link to={`/customers/${e.customer_id}`} className="hover:text-primary">{e.customer_name}</Link> · {EVENT_TYPES[e.event_type]} · {fmtDate(e.next_date || e.event_date)}
                     {e.recurring && <Repeat className="ml-1 inline h-3 w-3" />}
                   </p>
                 </div>

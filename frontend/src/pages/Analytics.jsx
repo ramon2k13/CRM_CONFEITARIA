@@ -31,7 +31,7 @@ export default function Analytics() {
               <BarChart data={data.revenue_by_month} margin={{ left: -10 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
                 <XAxis dataKey="month" tickFormatter={monthLabel} tick={axis} axisLine={false} tickLine={false} />
-                <YAxis tickFormatter={(v) => `${Math.round(v / 1000)}k`} tick={axis} axisLine={false} tickLine={false} />
+                <YAxis tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}k` : v)} tick={axis} axisLine={false} tickLine={false} />
                 <Tooltip formatter={(v) => brl(v)} labelFormatter={monthLabel} contentStyle={tip} cursor={{ fill: "hsl(var(--muted))" }} />
                 <Bar dataKey="revenue" name="Receita" fill="#E91E63" radius={[8, 8, 0, 0]} />
               </BarChart>

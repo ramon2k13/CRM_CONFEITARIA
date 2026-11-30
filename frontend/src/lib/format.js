@@ -15,7 +15,7 @@ export const CATEGORIES = ["Bolo de Aniversário", "Bolo Temático", "Bolo de Ca
 const brlFmt = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 export const brl = (v) => brlFmt.format(v || 0);
 
-const toDate = (iso) => new Date(`${iso.slice(0, 10)}T12:00:00`);
+const toDate = (iso) => (iso.length > 10 ? new Date(iso) : new Date(`${iso}T12:00:00`));
 export const fmtDate = (iso) => (iso ? toDate(iso).toLocaleDateString("pt-BR") : "—");
 export const fmtDayMonth = (iso) => (iso ? toDate(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }) : "—");
 export const monthLabel = (ym) => new Date(`${ym}-15T12:00:00`).toLocaleDateString("pt-BR", { month: "short", year: "2-digit" }).replace(".", "");

@@ -28,9 +28,11 @@ async def generate_for_event(event: dict, today: date) -> int:
     offsets = sorted(event.get("reminder_schedule") or REMINDER_OFFSETS, reverse=True)
     created = 0
     passed = [o for o in offsets if occ - timedelta(days=o) < today]
+    if any(occ - timedelta(days=o) == today for o in offsets):
+        passed = []
     for off in offsets:
         rd = occ - timedelta(days=off)
-        if rd < today and (off != min(passed) if passed else True):
+        if rd < today and (not passed or off != min(passed)):
             continue
         if rd < today:
             rd = today  # catch-up reminder for the closest passed offset

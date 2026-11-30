@@ -14,7 +14,7 @@ from pymongo import ASCENDING, DESCENDING, IndexModel
 from starlette.middleware.cors import CORSMiddleware
 
 from core import (db, client, logger, new_id, now_iso, today_br, get_current_user, require_owner, init_storage,
-                  put_object, get_object, send_email, PLANS, DEFAULT_TEMPLATE, APP_NAME, REMINDER_OFFSETS)
+                  put_object, get_object, send_email, PLANS, BR_TZ, DEFAULT_TEMPLATE, APP_NAME, REMINDER_OFFSETS)
 from engine import (generate_for_event, clear_open_reminders, run_engine, next_occurrence, daily_job,
                     build_digest_items, digest_html, notify_tenant)
 from seed import ensure_demo_tenant, seed_tenant
@@ -122,6 +122,12 @@ async def get_owned(coll: str, user: dict, _id: str) -> dict:
     if not doc:
         raise HTTPException(status_code=404, detail="Registro não encontrado")
     return doc
+
+
+def br_date(iso: str) -> str:
+    if len(iso) <= 10:
+        return iso
+    return datetime.fromisoformat(iso).astimezone(BR_TZ).date().isoformat()
 
 
 def file_out(f: dict) -> dict:
@@ -242,6 +248,9 @@ async def invite(body: InviteIn, user=Depends(require_owner)):
         raise HTTPException(status_code=400, detail="Dados de convite inválidos")
     if await db.users.find_one({"email": email}):
         raise HTTPException(status_code=400, detail="Este e-mail já possui uma conta")
+    other = await db.invites.find_one({"email": email, "tenant_id": {"$ne": user["tenant_id"]}})
+    if other:
+        raise HTTPException(status_code=400, detail="Este e-mail já foi convidado por outra confeitaria")
     doc = {"id": new_id("inv"), "tenant_id": user["tenant_id"], "email": email, "role": body.role, "created_at": now_iso()}
     await db.invites.update_one({"email": email}, {"$set": doc}, upsert=True)
     return doc
@@ -328,9 +337,9 @@ async def get_customer(cid: str, user=Depends(get_current_user)):
         o["event_name"] = ev_names.get(o.get("event_id"))
     done = await db.reminders.find(tq(user, customer_id=cid, status="completed"), {"_id": 0}).to_list(500)
     timeline = [{"type": "order", "date": o["order_date"], "title": f"Pedido · {o['product_category']}", "subtitle": o.get("theme") or o.get("description"), "value": o["total_value"]} for o in orders]
-    timeline += [{"type": "event", "date": e["created_at"][:10], "title": f"Evento cadastrado · {e['event_name']}", "subtitle": e["event_date"]} for e in events]
-    timeline += [{"type": "contact", "date": (r.get("completed_at") or r["reminder_date"])[:10], "title": "Cliente contatado", "subtitle": ev_names.get(r["event_id"], "")} for r in done]
-    timeline.append({"type": "created", "date": c["created_at"][:10], "title": "Cliente cadastrado", "subtitle": ""})
+    timeline += [{"type": "event", "date": br_date(e["created_at"]), "title": f"Evento cadastrado · {e['event_name']}", "subtitle": date.fromisoformat(e["event_date"]).strftime("%d/%m/%Y")} for e in events]
+    timeline += [{"type": "contact", "date": br_date(r.get("completed_at") or r["reminder_date"]), "title": "Cliente contatado", "subtitle": ev_names.get(r["event_id"], "")} for r in done]
+    timeline.append({"type": "created", "date": br_date(c["created_at"]), "title": "Cliente cadastrado", "subtitle": ""})
     timeline.sort(key=lambda x: x["date"], reverse=True)
     upcoming = [e for e in events if e["days_remaining"] is not None]
     return {"customer": c, "orders": orders, "events": sorted(upcoming, key=lambda e: e["days_remaining"]) + [e for e in events if e["days_remaining"] is None],
@@ -342,7 +351,9 @@ async def get_customer(cid: str, user=Depends(get_current_user)):
 @api.put("/customers/{cid}")
 async def update_customer(cid: str, body: CustomerIn, user=Depends(get_current_user)):
     await get_owned("customers", user, cid)
-    await db.customers.update_one(tq(user, id=cid), {"$set": body.model_dump()})
+    upd = body.model_dump()
+    upd["whatsapp"] = upd["whatsapp"] or upd["phone"]
+    await db.customers.update_one(tq(user, id=cid), {"$set": upd})
     return await get_owned("customers", user, cid)
 
 
@@ -353,6 +364,7 @@ async def archive_customer(cid: str, archived: bool = True, user=Depends(require
     if archived:
         await db.reminders.update_many(tq(user, customer_id=cid, status={"$in": ["pending", "snoozed"]}), {"$set": {"status": "archived"}})
     else:
+        await db.reminders.update_many(tq(user, customer_id=cid, status="archived"), {"$set": {"status": "pending"}})
         await run_engine(user["tenant_id"])
     return {"ok": True}
 
@@ -361,14 +373,14 @@ async def archive_customer(cid: str, archived: bool = True, user=Depends(require
 @api.get("/events")
 async def list_events(user=Depends(get_current_user)):
     today = today_br()
-    cus = {c["id"]: c async for c in db.customers.find(tq(user), {"_id": 0, "id": 1, "name": 1, "whatsapp": 1, "archived": 1})}
+    cus = {c["id"]: c async for c in db.customers.find(tq(user), {"_id": 0, "id": 1, "name": 1, "whatsapp": 1, "phone": 1, "archived": 1})}
     out = []
     async for e in db.events.find(tq(user), {"_id": 0}):
         c = cus.get(e["customer_id"], {})
         if c.get("archived"):
             continue
         occ = next_occurrence(e, today)
-        out.append({**e, "customer_name": c.get("name"), "customer_whatsapp": c.get("whatsapp"),
+        out.append({**e, "customer_name": c.get("name"), "customer_whatsapp": c.get("whatsapp") or c.get("phone"),
                     "next_date": occ.isoformat() if occ else None, "days_remaining": (occ - today).days if occ else None})
     return sorted(out, key=lambda x: (x["days_remaining"] is None, x["days_remaining"] or 0))
 
@@ -540,7 +552,20 @@ async def list_reminders(bucket: str = "today", user=Depends(get_current_user)):
         raise HTTPException(status_code=400, detail="Filtro inválido")
     sort = [("completed_at", -1)] if bucket == "completed" else [("reminder_date", 1)]
     rems = await db.reminders.find(tq(user, **queries[bucket]), {"_id": 0}).sort(sort).to_list(500)
+    if bucket == "missed":
+        rems = await _latest_missed(user, rems, t)
     return await enrich_reminders(user, rems)
+
+
+async def _latest_missed(user, rems, t):
+    # Hide older offsets once a newer reminder for the same occurrence is already due.
+    newest = {}
+    async for r in db.reminders.find(tq(user, status={"$in": ["pending", "snoozed", "completed"]}, reminder_date={"$lte": t}), {"_id": 0, "id": 1, "event_id": 1, "occurrence_date": 1, "reminder_date": 1, "offset_days": 1, "status": 1}):
+        k = (r["event_id"], r["occurrence_date"])
+        rank = ("9999", 0) if r["status"] == "completed" else (r["reminder_date"], -r["offset_days"])
+        if k not in newest or rank > newest[k][0]:
+            newest[k] = (rank, r["id"])
+    return [r for r in rems if newest.get((r["event_id"], r["occurrence_date"]), (None, None))[1] == r["id"]]
 
 
 @api.get("/reminders/counts")
@@ -781,7 +806,7 @@ app.include_router(api)
 _origins = os.environ.get('CORS_ORIGINS', '*').split(',')
 app.add_middleware(CORSMiddleware, allow_credentials=True,
                    allow_origins=[] if _origins == ['*'] else _origins,
-                   allow_origin_regex=".*" if _origins == ['*'] else None,
+                   allow_origin_regex=r"https://([a-z0-9-]+\.)*(emergentagent\.com|emergent\.host)" if _origins == ['*'] else None,
                    allow_methods=["*"], allow_headers=["*"])
 
 

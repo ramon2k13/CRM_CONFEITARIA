@@ -46,7 +46,7 @@ export const OrderDialog = ({ open, onOpenChange, order, customerId, eventId }) 
   useEffect(() => {
     if (!open) return;
     setCake([]); setInsp([]);
-    setForm(order ? { ...EMPTY, ...order, event_id: order.event_id || "none", delivery_date: order.delivery_date || "", total_value: String(order.total_value) }
+    setForm(order ? { ...EMPTY, ...order, event_id: order.event_id || "none", delivery_date: order.delivery_date || "", total_value: String(order.total_value).replace(".", ",") }
       : { ...EMPTY, customer_id: customerId || "", event_id: eventId || "none", order_date: todayISO() });
   }, [open, order, customerId, eventId]);
 
@@ -68,7 +68,7 @@ export const OrderDialog = ({ open, onOpenChange, order, customerId, eventId }) 
     setSaving(true);
     try {
       const payload = { customer_id: form.customer_id, event_id: form.event_id === "none" ? null : form.event_id, order_date: form.order_date,
-        delivery_date: form.delivery_date || null, total_value: parseFloat(String(form.total_value).replace(",", ".")) || 0,
+        delivery_date: form.delivery_date || null, total_value: parseFloat(String(form.total_value).replace(/\./g, "").replace(",", ".")) || 0,
         product_category: form.product_category, theme: form.theme, description: form.description, notes: form.notes };
       const { data } = order ? await api.put(`/orders/${order.id}`, payload) : await api.post("/orders", payload);
       await upload(data.id, cake, "cake");
