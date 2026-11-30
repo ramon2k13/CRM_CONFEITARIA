@@ -132,7 +132,7 @@ async def ensure_demo_tenant():
     if await db.tenants.find_one({"id": DEMO_TENANT_ID}):
         return
     await db.tenants.insert_one({
-        "id": DEMO_TENANT_ID, "name": "Doces Sonhos", "subtitle": "Confeitaria Artesanal", "logo_url": DEMO_LOGO,
+        "id": DEMO_TENANT_ID, "name": "Doces Sonhos", "subtitle": "Confeitaria Artesanal", "logo_url": None,
         "plan": "professional", "message_template": DEFAULT_TEMPLATE, "instagram": "@docessonhos",
         "created_at": now_iso(),
     })
