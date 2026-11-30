@@ -19,6 +19,7 @@ import Insights from "@/pages/Insights";
 import Billing from "@/pages/Billing";
 import Settings from "@/pages/Settings";
 import MoreMenu from "@/pages/MoreMenu";
+import RequestAccess from "@/pages/RequestAccess";
 
 const Splash = () => (
   <div className="soft-bg grid min-h-screen place-items-center" data-testid="app-loading">
@@ -61,6 +62,10 @@ function AppRouter() {
   return (
     <Routes>
       <Route path="/" element={<PublicOnly><Landing /></PublicOnly>} />
+      <Route
+  path="/request-access"
+  element={<PublicOnly><RequestAccess /></PublicOnly>}
+/>
       <Route element={<Protected><QuickAddProvider><AppShell /></QuickAddProvider></Protected>}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/customers" element={<Customers />} />
