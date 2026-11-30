@@ -63,9 +63,17 @@ const Team = () => {
       <form onSubmit={invite} className="flex flex-col gap-2 sm:flex-row">
         <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@gmail.com" className="h-11 flex-1 rounded-xl" data-testid="invite-email-input" />
         <Select value={role} onValueChange={setRole}>
-          <SelectTrigger className="h-11 rounded-xl sm:w-40" data-testid="invite-role-select"><SelectValue /></SelectTrigger>
-          <SelectContent><SelectItem value="staff">Equipe</SelectItem><SelectItem value="owner">Proprietária</SelectItem></SelectContent>
-        </Select>
+  <SelectTrigger
+    className="h-11 rounded-xl sm:w-40"
+    data-testid="invite-role-select"
+  >
+    <SelectValue />
+  </SelectTrigger>
+
+  <SelectContent>
+    <SelectItem value="staff">Equipe</SelectItem>
+  </SelectContent>
+</Select>
         <Button type="submit" className="h-11 rounded-xl" data-testid="invite-submit-button"><UserPlus className="mr-1 h-4 w-4" />Convidar</Button>
       </form>
       <p className="mt-3 text-xs text-muted-foreground">Equipe pode cadastrar clientes, pedidos e eventos. Não acessa planos, análises nem exclui registros.</p>

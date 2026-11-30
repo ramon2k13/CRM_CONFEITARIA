@@ -33,10 +33,23 @@ export const ThemeToggle = () => {
 
 const Brand = ({ tenant }) => (
   <div className="flex items-center gap-3">
-    {tenant?.logo_url ? <img src={tenant.logo_url} alt={tenant.name} className="h-10 w-10 rounded-xl object-cover" /> : <img src="/icon-192.png" alt="Doce Recall" className="h-10 w-10 rounded-xl" />}
+    <img
+      src="/icon-192.png"
+      alt="Doce Recall"
+      className="h-10 w-10 rounded-xl"
+    />
+
     <div className="leading-tight">
-      <p className="font-display text-[15px] font-bold" data-testid="tenant-name">{tenant?.name || "Doce Recall"}</p>
-      <p className="text-[11px] text-muted-foreground">Doce Recall</p>
+      <p
+        className="font-display text-[15px] font-bold"
+        data-testid="tenant-name"
+      >
+        {tenant?.name || "Doce Recall"}
+      </p>
+
+      <p className="text-[11px] text-muted-foreground">
+        Doce Recall
+      </p>
     </div>
   </div>
 );

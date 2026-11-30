@@ -244,7 +244,7 @@ async def team(user=Depends(require_owner)):
 @api.post("/team/invites")
 async def invite(body: InviteIn, user=Depends(require_owner)):
     email = body.email.strip().lower()
-    if body.role not in ("owner", "staff") or "@" not in email:
+    if body.role != "staff" or "@" not in email:
         raise HTTPException(status_code=400, detail="Dados de convite inválidos")
     if await db.users.find_one({"email": email}):
         raise HTTPException(status_code=400, detail="Este e-mail já possui uma conta")
