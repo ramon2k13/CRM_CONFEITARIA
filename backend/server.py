@@ -111,6 +111,14 @@ class InviteIn(BaseModel):
 class PlanIn(BaseModel):
     plan: str
 
+class AccessRequestIn(BaseModel):
+    name: str
+    email: str
+    whatsapp: str = ""
+    business_name: str
+    instagram: str = ""
+
+  
 
 # ---------- Helpers ----------
 def tq(user, **extra):
@@ -213,11 +221,53 @@ async def auth_me(user=Depends(get_current_user)):
 @api.post("/auth/logout")
 async def auth_logout(request: Request, response: Response):
     token = request.cookies.get("session_token")
+
     if token:
-        await db.user_sessions.delete_one({"session_token": token})
-    response.delete_cookie("session_token", path="/", secure=True, samesite="none")
+        await db.user_sessions.delete_one(
+            {"session_token": token}
+        )
+
+    response.delete_cookie(
+        "session_token",
+        path="/",
+        secure=True,
+        samesite="none"
+    )
+
     return {"ok": True}
 
+
+@api.post("/access-request")
+async def create_access_request(body: AccessRequestIn):
+
+    existing = await db.access_requests.find_one(
+        {"email": body.email.lower()},
+        {"_id": 0}
+    )
+
+    if existing:
+        raise HTTPException(
+            status_code=400,
+            detail="Já existe uma solicitação para este e-mail."
+        )
+
+    doc = {
+        "id": new_id("req"),
+        "name": body.name,
+        "email": body.email.lower(),
+        "whatsapp": body.whatsapp,
+        "business_name": body.business_name,
+        "instagram": body.instagram,
+        "status": "pending",
+        "created_at": now_iso()
+    }
+
+    await db.access_requests.insert_one(doc)
+
+    return {
+        "ok": True,
+        "message": "Solicitação enviada com sucesso."
+    }
 
 # ---------- Tenant / team / billing ----------
 @api.put("/tenant")
