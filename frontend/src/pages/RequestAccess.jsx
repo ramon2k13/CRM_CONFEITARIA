@@ -1,112 +1,159 @@
-import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 
-import { api, errMsg } from "@/lib/api";
+import { api, errMsg, useApi, useRefresh } from "@/lib/api";
+import { PageHeader } from "@/components/common";
 
-export default function RequestAccess() {
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    whatsapp: "",
-    business_name: "",
-    instagram: "",
-  });
+export default function AccessRequests() {
+  const { data, reload } = useApi("/access-requests");
 
-  const update =
-  (field) =>
-  (e) => {
-    setForm((old) => ({
-      ...old,
-      [field]: e.target.value,
-    }));
-  };
+  const refresh = useRefresh();
 
-  const submit = async (e) => {
-    e.preventDefault();
+  if (!data) {
+    return (
+      <Skeleton className="h-96 rounded-2xl" />
+    );
+  }
 
+  const approve = async (id) => {
     try {
-      await api.post("/access-request", form);
 
-      toast.success(
-        "Solicitação enviada com sucesso!"
+      await api.post(
+        `/access-requests/${id}/approve`
       );
 
-      setForm({
-        name: "",
-        email: "",
-        whatsapp: "",
-        business_name: "",
-        instagram: "",
-      });
+      toast.success(
+        "Solicitação aprovada."
+      );
+
+      reload?.();
+      refresh();
+
     } catch (err) {
-      toast.error(errMsg(err));
+
+      toast.error(
+        errMsg(err)
+      );
+
+    }
+  };
+
+  const reject = async (id) => {
+    try {
+
+      await api.post(
+        `/access-requests/${id}/reject`
+      );
+
+      toast.success(
+        "Solicitação rejeitada."
+      );
+
+      reload?.();
+      refresh();
+
+    } catch (err) {
+
+      toast.error(
+        errMsg(err)
+      );
+
     }
   };
 
   return (
-    <div className="mx-auto max-w-2xl p-6">
-      <div className="card-soft p-8">
+    <div data-testid="access-requests-page">
 
-        <h1 className="mb-2 text-3xl font-bold">
-          Solicitar acesso
-        </h1>
+      <PageHeader
+        eyebrow="Administrativo"
+        title="Solicitações de Acesso"
+        subtitle="Gerencie os pedidos de entrada na plataforma."
+      />
 
-        <p className="mb-6 text-muted-foreground">
-          Os cadastros estão fechados no momento.
-          Preencha seus dados e entraremos em contato
-          para liberar sua confeitaria.
-        </p>
+      <div className="space-y-4">
 
-        <form
-          onSubmit={submit}
-          className="space-y-4"
-        >
-          <Input
-            placeholder="Seu nome"
-            value={form.name}
-            onChange={update("name")}
-            required
-          />
+        {(data.items || []).map((item) => (
 
-          <Input
-            type="email"
-            placeholder="Seu e-mail"
-            value={form.email}
-            onChange={update("email")}
-            required
-          />
-
-          <Input
-            placeholder="WhatsApp"
-            value={form.whatsapp}
-            onChange={update("whatsapp")}
-          />
-
-          <Input
-            placeholder="Nome da confeitaria"
-            value={form.business_name}
-            onChange={update("business_name")}
-            required
-          />
-
-          <Input
-            placeholder="Instagram"
-            value={form.instagram}
-            onChange={update("instagram")}
-          />
-
-          <Button
-            type="submit"
-            className="w-full"
+          <div
+            key={item.id}
+            className="card-soft p-5"
           >
-            Solicitar acesso
-          </Button>
-        </form>
+
+            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+
+              <div>
+
+                <h3 className="font-semibold text-lg">
+                  {item.name}
+                </h3>
+
+                <p className="text-sm text-muted-foreground">
+                  {item.business_name}
+                </p>
+
+                <div className="mt-2 space-y-1 text-sm">
+
+                  <p>
+                    <strong>Email:</strong> {item.email}
+                  </p>
+
+                  <p>
+                    <strong>WhatsApp:</strong> {item.whatsapp || "-"}
+                  </p>
+
+                  <p>
+                    <strong>Instagram:</strong> {item.instagram || "-"}
+                  </p>
+
+                  <p>
+                    <strong>Status:</strong> {item.status}
+                  </p>
+
+                </div>
+
+              </div>
+
+              {item.status === "pending" && (
+
+                <div className="flex gap-2">
+
+                  <Button
+                    onClick={() => approve(item.id)}
+                  >
+                    Aprovar
+                  </Button>
+
+                  <Button
+                    variant="destructive"
+                    onClick={() => reject(item.id)}
+                  >
+                    Rejeitar
+                  </Button>
+
+                </div>
+
+              )}
+
+            </div>
+
+          </div>
+
+        ))}
+
+        {!data.items?.length && (
+
+          <div className="card-soft p-10 text-center text-muted-foreground">
+
+            Nenhuma solicitação encontrada.
+
+          </div>
+
+        )}
 
       </div>
+
     </div>
   );
 }

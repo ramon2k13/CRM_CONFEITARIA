@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useTheme } from "next-themes";
-import { BarChart3, Bell, BellRing, CalendarHeart, CreditCard, LayoutDashboard, LogOut, Menu, Moon, Plus, Settings, ShoppingBag, Sparkles, Sun, Users } from "lucide-react";
+import { BarChart3, Bell, BellRing, CalendarHeart, CreditCard, LayoutDashboard, LogOut, Menu, Moon, Plus, Settings, ShoppingBag, Sparkles, Sun, Users, UserPlus } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ const NAV = [
   { to: "/analytics", label: "Análises", icon: BarChart3, owner: true },
   { to: "/insights", label: "IA Insights", icon: Sparkles, owner: true },
   { to: "/billing", label: "Planos", icon: CreditCard, owner: true },
+  { to: "/access-requests", label: "Solicitações", icon: UserPlus, owner: true },
   { to: "/settings", label: "Configurações", icon: Settings },
 ];
 const MOBILE = ["/dashboard", "/reminders", "/customers", "/orders"];
