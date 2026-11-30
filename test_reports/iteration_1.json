@@ -1,0 +1,52 @@
+{
+  "summary": "First full run of backend and frontend tests for Doce Recall. Backend: 42 pytest cases, 40 passed. The 2 failures are real bugs found in code review. Auth, RBAC, isolation between tenants, the reminder engine (40-day recurring event gives 60 catch-up today plus 30/15/7; a past one-time event gives none; editing the event regenerates reminders), the reminder actions (complete, snooze 1/3/7, notes, buckets, counts), cron (401 without or with a wrong secret, 200, duplicate=true), customers CRUD/search/month filter/archive, orders plus photo upload and download from object storage, dashboard, analytics, insights, billing, settings and team all work. Frontend: landing with Google button, owner and staff sessions, all sidebar pages, customer create/edit/archive/restore, event dialog, order dialog with photo picker (image saved and shown), reminder center actions, wa.me links, settings template save and preview, invite add/delete, billing plan change, dark/light theme, quick add menu, staff route guards and hidden delete/archive buttons, mobile 390px bottom nav (no horizontal overflow), and /manifest.json and /sw.js all work. Main new bugs: (1) restoring an archived customer never brings back her reminders, (2) the pt-BR money field reads '1.250,50' as 1.25.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "POST /api/customers/{id}/archive?archived=false", "issue": "Restoring a customer does not bring back her reminders. Archiving sets open reminders to status 'archived'. Restore calls run_engine, but generate_for_event upserts with $setOnInsert on the unique key (event_id, occurrence_date, offset_days). The archived docs already match that key, so nothing is recreated and they stay 'archived' forever. Reproduced: after restore, the TEST customer's 30/15/7 reminders were still status=archived and Próximos dropped from 45 to 43. Fix: on restore, update_many status 'archived' -> 'pending' (or delete the archived ones) before run_engine.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "POST /api/team/invites", "issue": "The invite upsert filters by email only ({'email': email}). Any other tenant's owner can overwrite a pending invite and move it to their tenant or change the role. Reproduced in test_invite_cross_tenant_overwrite. Fix: reject the request if a different tenant already has an invite for that email, or key the invite on tenant_id+email."},
+      {"endpoint": "PUT /api/customers/{id}", "issue": "Create falls back to phone when whatsapp is empty, but update does not, so editing with an empty whatsapp saves ''. GET /api/events then returns customer_whatsapp without the phone fallback (enrich_reminders has the fallback). Reproduced in test_customer_update_clears_whatsapp_when_empty."},
+      {"endpoint": "CORS (server.py)", "issue": "With CORS_ORIGINS='*' the code uses allow_origin_regex='.*' together with allow_credentials=True. Any origin is reflected with credentials (checked with Origin: https://evil.example). The session cookie is SameSite=None, so a hostile site can make authenticated reads. Restrict this to the app origin."},
+      {"endpoint": "GET /api/reminders?bucket=missed", "issue": "Missed shows old reminders for the same occurrence even when a newer offset is already due. Example: Ana Paula has the 30-day reminder in missed and the 15-day one in today; Mariana Oliveira appears twice. Consider auto-closing older offsets once a later one is due, or showing one per occurrence."},
+      {"endpoint": "GET /api/customers/{id} timeline", "issue": "Timeline and 'Cliente desde' use created_at[:10], which is the UTC date. At 23:05 São Paulo time (29/11) it showed 30/11/2026. Convert to America/Sao_Paulo. The 'Evento cadastrado' subtitle also shows a raw ISO date (2025-01-08)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "OrderDialog value input", "issue": "parseFloat(String(v).replace(',', '.')) replaces only the first comma and ignores thousands dots. '1.250,50' is saved as R$ 1,25. Reproduced in the UI. Strip the dots first (v.replace(/\\./g,'').replace(',', '.')), or use a currency mask.", "selector": "[data-testid='order-form-value-input']", "priority": "HIGH"},
+      {"component": "Events list row", "issue": "The row shows the original base date (08/01/2025) while the customer detail page shows the next occurrence (08/01/2027). Pick one and use it in both places (next_date is preferred).", "selector": "[data-testid^='event-row-']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Analytics - Receita por mês", "issues": ["Y-axis ticks repeat after rounding (2k, 2k, 1k, 1k, 0k). Use one decimal (1,5k) or allowDecimals/tick formatter."]},
+      {"screen": "Event/Order dialogs", "issues": ["Native browser date inputs (mm/dd/yyyy on an en-US browser) are used instead of a shadcn Calendar/date picker. The format is not pt-BR."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_doce_recall_api.py", "/app/backend/tests/test_cron.py", "/app/backend/tests/conftest.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Fix customer restore so archived reminders become pending again (or delete them before run_engine)",
+    "Fix the pt-BR currency parsing in OrderDialog (strip thousands dots)",
+    "Scope the team invite upsert by tenant and block cross-tenant overwrite",
+    "Apply the whatsapp=phone fallback on PUT /customers too, and add the phone fallback to GET /events customer_whatsapp",
+    "Restrict CORS to the app origin instead of reflecting any origin with credentials",
+    "Hide or close superseded reminders from the same occurrence in the missed bucket",
+    "Show timeline and 'Cliente desde' dates in America/Sao_Paulo; format the event subtitle date",
+    "Analytics Y-axis tick formatting; consider a shadcn date picker"
+  ],
+  "critical_code_review_comments": [
+    "server.py is 807 lines; split into routers (customers, events, orders, reminders, analytics)",
+    "reminder_counts calls list_reminders 4 times, each with full enrich queries. Fine now but heavy at scale; use count_documents",
+    "Uploaded files are only soft-deleted; storage objects are never removed (expected, but note it for quota)",
+    "daily_job emails every owner of every tenant, including the real demo owner ramonlo204@gmail.com. Make sure staging cron does not spam real users",
+    "list_customers runs upcoming_events(366) and order_stats over the whole tenant on every keystroke search. This could be slow as the plan grows to 5000 customers"
+  ],
+  "updated_files": ["/app/backend/tests/conftest.py", "/app/backend/tests/test_doce_recall_api.py", "/app/backend/tests/test_cron.py"],
+  "success_rate": {"backend": "95% (40/42; both failures are confirmed bugs)", "frontend": "~92% (all flows work; currency parsing bug, and the restore-reminders bug seen in the UI)"},
+  "test_credentials": "Owner session token test_session_owner, staff token test_session_staff (tenant_docessonhos). /app/memory/test_credentials.md exists but is EMPTY. Please document these tokens there. /app/auth_testing.md is missing.",
+  "seed_data_creation": "No seed scripts run. Test data was TEST_-prefixed (customers/events/orders/reminders/files, TEST_ tenant/user/session, TEST_run_ cron run). All of it was deleted by id after the tests. Plan, template and subtitle were changed and then restored to their originals. One digest email was sent to owner.test@example.com. Two 1px/8px PNG objects stay in object storage (no delete API).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend/tests && python -m pytest /app/backend/tests -v. conftest creates a second TEST_ tenant directly in mongo for isolation tests and cleans up by id. Cron with the correct secret runs daily_job, which emails the owners of each tenant. The digest is deduped per tenant per BR date, so only run it when db.digests already has today's tenant_docessonhos entry (to avoid emailing the real owner). Two tests (whatsapp wipe, invite hijack) are intentionally failing until fixed. Add a test asserting reminders become pending after restore.",
+  "rca of the issue": "Restore bug: archive_customer(archived=True) sets reminders.status='archived'. On restore, run_engine -> generate_for_event uses update_one(filter on the unique key, $setOnInsert, upsert=True). The existing archived doc matches the filter, so the update is a no-op and the reminder never goes back to pending. Currency bug: OrderDialog does parseFloat('1.250,50'.replace(',', '.')) = parseFloat('1.250.50') = 1.25."
+}
