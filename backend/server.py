@@ -185,10 +185,10 @@ async def auth_session(body: SessionIn, response: Response):
             tenant_id, role = invite["tenant_id"], invite["role"]
             await db.invites.delete_one({"id": invite["id"]})
         else:
-            tenant_id, role = new_id("tenant"), "owner"
-            first = (data.get("name") or "Minha").split()[0]
-            await db.tenants.insert_one({"id": tenant_id, "name": f"Confeitaria de {first}", "subtitle": "", "logo_url": None,
-                                         "plan": "starter", "message_template": DEFAULT_TEMPLATE, "instagram": "", "created_at": now_iso()})
+            raise HTTPException(
+                status_code=403,
+                detail="Novos cadastros estão temporariamente fechados. Solicite acesso ao administrador."
+            )
         user = {"user_id": new_id("user"), "tenant_id": tenant_id, "name": data.get("name") or email, "email": email,
                 "picture": data.get("picture"), "role": role, "created_at": now_iso()}
         await db.users.insert_one(dict(user))
