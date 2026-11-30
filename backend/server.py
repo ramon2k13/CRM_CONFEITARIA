@@ -269,6 +269,74 @@ async def create_access_request(body: AccessRequestIn):
         "message": "Solicitação enviada com sucesso."
     }
 
+
+@api.get("/access-requests")
+async def list_access_requests(status: Optional[str] = None, user=Depends(require_owner)):
+    query = {}
+    if status:
+        if status not in {"pending", "approved", "rejected"}:
+            raise HTTPException(status_code=400, detail="Status inválido")
+        query["status"] = status
+    requests = await db.access_requests.find(
+    query,
+    {
+        "_id": 0,
+        "id": 1,
+        "name": 1,
+        "email": 1,
+        "whatsapp": 1,
+        "business_name": 1,
+        "instagram": 1,
+        "status": 1,
+        "created_at": 1
+    }
+).sort("created_at", -1).to_list(500)
+    return {"items": requests}
+
+
+@api.post("/access-requests/{request_id}/approve")
+async def approve_access_request(request_id: str, user=Depends(require_owner)):
+    req = await db.access_requests.find_one({"id": request_id}, {"_id": 0})
+    if not req:
+        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
+    if req.get("status") != "pending":
+        raise HTTPException(status_code=400, detail="Solicitação já processada")
+
+    email = req["email"].strip().lower()
+    existing_user = await db.users.find_one({"email": email})
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Este e-mail já possui uma conta")
+
+    invite = {
+        "id": new_id("inv"),
+        "tenant_id": user["tenant_id"],
+        "email": email,
+        "role": "owner",
+        "created_at": now_iso(),
+    }
+    await db.invites.update_one({"email": email}, {"$set": invite}, upsert=True)
+    await db.access_requests.update_one(
+        {"id": request_id},
+        {"$set": {"status": "approved", "approved_at": now_iso(), "approved_by": user["user_id"]}},
+    )
+    return {"ok": True, "invite": invite}
+
+
+@api.post("/access-requests/{request_id}/reject")
+async def reject_access_request(request_id: str, user=Depends(require_owner)):
+    req = await db.access_requests.find_one({"id": request_id}, {"_id": 0})
+    if not req:
+        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
+    if req.get("status") != "pending":
+        raise HTTPException(status_code=400, detail="Solicitação já processada")
+
+    await db.access_requests.update_one(
+        {"id": request_id},
+        {"$set": {"status": "rejected", "rejected_at": now_iso(), "rejected_by": user["user_id"]}},
+    )
+    return {"ok": True}
+
+
 # ---------- Tenant / team / billing ----------
 @api.put("/tenant")
 async def update_tenant(body: TenantIn, user=Depends(require_owner)):
